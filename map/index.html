@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>심야청 안내도</title>
+<meta name="claude:search" content="서울 지하에 숨은 비밀 관공서 심야청의 층별 단면도 안내 페이지. 단면도의 방을 누르면 층 설명과 그곳에 있는 캐릭터가 나오고, 계약 서류가 청을 도는 경로를 따라가는 투어, 자정부터 새벽 네 시까지 문이 열리는 시간 슬라이더, 감정 세금과 계약 각인을 눌러 보는 규칙 체험이 있다. 남색 밤과 호두나무, 붉은 밀랍 봉인 색의 세계관 가이드, 인터랙티브 맵, 건물 조감도.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1126;--deep:#070b19;--paper:#efe7d8;--paper2:#e4d9c4;--ink:#231a14;--mute:#7a6a5a;--line:#c9b99f;--seal:#b0232c;--glow:#e9e4d8;--soft:#9aa3c0;--rim:rgba(233,228,216,.16)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:16px}
+body{background:var(--bg);color:var(--glow);font:16px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2,h3,.my{font-family:"Nanum Myeongjo",serif}
+button,input{font:inherit}
+img{max-width:100%;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(16px,4vw)}
+header.wrap{padding-top:22px;padding-bottom:6px}
+.brand{font-family:"Nanum Myeongjo",serif;font-size:15px;color:var(--soft);letter-spacing:.12em}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.08;margin:6px 0 10px;font-weight:800}
+.lead{margin:0;max-width:62ch;color:#d4d0c6}
+.law{font-family:"Nanum Myeongjo",serif;font-weight:700;color:var(--glow);font-size:clamp(17px,2.4vw,20px);margin:14px 0 0;padding-left:12px;border-left:3px solid var(--seal)}
+/* layout */
+.main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+/* map */
+.stage{perspective:1400px}
+.mapbox{position:relative;border-radius:12px;overflow:hidden;box-shadow:0 22px 50px rgba(0,0,0,.55);transform-style:preserve-3d;transition:transform .25s ease-out;aspect-ratio:3/4;background:#000}
+.mapbox>img{width:100%;height:100%;object-fit:cover}
+.hs{position:absolute;border:2px solid transparent;border-radius:6px;background:transparent;cursor:pointer;padding:0;transition:border-color .2s,background-color .2s}
+.hs:hover{border-color:rgba(239,231,216,.55);background:rgba(239,231,216,.06)}
+.hs.on{border-color:#f0d4a8;background:rgba(240,212,168,.12);box-shadow:0 0 0 3px rgba(176,35,44,.55),0 0 24px rgba(240,212,168,.35)}
+.hs:focus-visible{outline:3px solid #f3c8cb;outline-offset:1px}
+.hs span{position:absolute;left:6px;top:6px;background:rgba(7,11,25,.82);color:var(--glow);font-size:13px;line-height:1.3;padding:3px 8px;border-radius:4px;pointer-events:none;white-space:nowrap}
+.pin{position:absolute;width:11%;aspect-ratio:1;border-radius:50%;border:2px solid #f0d4a8;overflow:hidden;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.6);transition:transform .25s}
+.pin img{width:100%;height:100%;object-fit:cover}
+.pin.on{transform:translate(-50%,-50%) scale(1.25);border-color:var(--seal)}
+.doc{position:absolute;width:7%;transform:translate(-50%,-50%);transition:left .9s cubic-bezier(.6,0,.3,1),top .9s cubic-bezier(.6,0,.3,1);pointer-events:none;opacity:0}
+.doc.show{opacity:1}
+.night{position:absolute;left:0;right:0;top:19%;bottom:0;background:rgba(5,8,20,.86);display:grid;place-items:center;text-align:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .5s}
+.night p{font-family:"Nanum Myeongjo",serif;font-size:clamp(17px,3vw,22px);margin:0}
+.night small{display:block;color:var(--soft);font-family:"Noto Sans KR",sans-serif;font-size:14px;margin-top:6px}
+.wall{position:absolute;left:46.6%;top:3.6%;width:7%;height:7.6%;background:linear-gradient(#8b8d86,#6f716b);border-radius:1px;opacity:0;transition:opacity .5s;pointer-events:none}
+.closed .night,.closed .wall{opacity:1}
+.closed .pin,.closed .doc{opacity:0}
+/* controls */
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--rim);background:rgba(233,228,216,.04);color:var(--glow);cursor:pointer;font-size:15px}
+.chip[aria-pressed=true]{background:var(--glow);color:var(--ink);border-color:var(--glow);font-weight:700}
+.chip:focus-visible,.face:focus-visible,.btn:focus-visible,.tax button:focus-visible,input[type=range]:focus-visible{outline:3px solid #f3c8cb;outline-offset:2px}
+.faces{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:14px}
+.face{border:0;background:none;color:var(--glow);padding:0;cursor:pointer;font-size:13px;text-align:center;line-height:1.3}
+.face img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:50%;border:2px solid transparent;margin-bottom:4px}
+.face[aria-pressed=true] img{border-color:var(--seal)}
+.time{margin-top:18px;padding:14px 16px;border:1px solid var(--rim);border-radius:10px}
+.time label{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:15px}
+.time b{font-family:"Nanum Myeongjo",serif;font-size:22px}
+input[type=range]{width:100%;accent-color:var(--seal);height:32px;margin:6px 0 0}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--soft)}
+/* panel */
+.panel{background:var(--paper);color:var(--ink);border-radius:8px;padding:22px 22px 24px;box-shadow:0 18px 40px rgba(0,0,0,.45);position:relative}
+@media(min-width:861px){.panel{position:sticky;top:16px}}
+.panel::before{content:"";position:absolute;inset:8px;border:1px solid var(--line);border-radius:4px;pointer-events:none}
+.tag{display:inline-block;font-size:13px;background:var(--ink);color:var(--paper);padding:2px 10px;border-radius:3px}
+.panel h2{font-size:clamp(26px,3.6vw,34px);line-height:1.12;margin:10px 0 8px}
+.panel .desc{margin:0 0 14px}
+.panel ul{margin:0 0 14px;padding-left:1.1em}
+.panel li{margin:3px 0}
+.who{display:grid;grid-template-columns:78px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-top:1px dashed var(--line)}
+.who img{width:78px;height:78px;border-radius:50%;object-fit:cover;border:1px solid var(--line)}
+.who b{font-family:"Nanum Myeongjo",serif;font-size:20px;display:block}
+.who span{font-size:14px;color:var(--mute)}
+.secret{margin:12px 0 0;padding:10px 12px;background:var(--paper2);border-radius:4px;font-family:"Nanum Myeongjo",serif;font-size:15px}
+.secret::before{content:"결재란  ";color:var(--seal);font-weight:800}
+.nav{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--seal);color:#fff;font-weight:700;cursor:pointer;flex:1 1 120px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.steps{display:flex;gap:4px;margin:12px 0 0}
+.steps i{flex:1;height:4px;border-radius:2px;background:var(--line)}
+.steps i.on{background:var(--seal)}
+/* rules */
+.rules{margin-top:56px;padding-top:40px;border-top:1px solid var(--rim);padding-bottom:20px}
+.rules>h2{font-size:clamp(28px,4.4vw,40px);margin:0 0 6px;line-height:1.1}
+.rules>p{margin:0 0 22px;color:#d4d0c6;max-width:62ch}
+.rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media(max-width:900px){.rg{grid-template-columns:minmax(0,1fr)}}
+.rc{background:rgba(233,228,216,.05);border:1px solid var(--rim);border-radius:10px;padding:18px}
+.rc h3{font-size:22px;margin:0 0 4px}
+.rc>p{margin:0 0 12px;color:#d4d0c6;font-size:15px}
+.copies{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.copies button{min-height:84px;border-radius:8px;border:1px solid var(--rim);background:var(--paper);color:var(--ink);cursor:pointer;font-size:14px;line-height:1.35;padding:8px}
+.copies button b{display:block;font-family:"Nanum Myeongjo",serif;font-size:17px;color:var(--seal)}
+.tax{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tax button{min-height:46px;border-radius:8px;border:1px solid var(--rim);background:transparent;color:var(--glow);cursor:pointer;font-family:"Nanum Myeongjo",serif;font-weight:700;font-size:17px}
+.tax button[aria-pressed=true]{background:var(--glow);color:var(--ink)}
+.mon{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+.mon img{width:86px;height:86px;border-radius:50%;object-fit:cover;transition:filter .4s,box-shadow .4s}
+.mon .st{font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:19px}
+.mon p{margin:2px 0 6px;font-size:14px;color:#d4d0c6}
+.meter{font-size:13px;color:var(--soft);display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 8px;align-items:center}
+.meter i{display:block;height:8px;border-radius:4px;background:rgba(233,228,216,.12);overflow:hidden}
+.meter i b{display:block;height:100%;background:var(--glow);transition:width .5s}
+.meter i b.r{background:var(--seal)}
+.sw{display:flex;border:1px solid var(--rim);border-radius:24px;padding:3px;gap:3px}
+.sw button{flex:1;min-height:42px;border:0;border-radius:20px;background:transparent;color:var(--glow);cursor:pointer;font-size:15px}
+.sw button[aria-pressed=true]{background:var(--glow);color:var(--ink);font-weight:700}
+.wound{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;text-align:center;font-size:14px}
+.wound div{border-radius:8px;padding:12px 8px;background:rgba(233,228,216,.05);border:1px solid var(--rim)}
+.wound strong{display:block;font-family:"Nanum Myeongjo",serif;font-size:17px;margin-bottom:2px}
+.wound .hit{border-color:var(--seal);background:rgba(176,35,44,.18)}
+.res{margin:12px 0 0;font-size:15px;min-height:3.2em}
+.cta{margin:48px 0 0;padding:26px 22px;border-radius:10px;background:var(--paper);color:var(--ink);display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta h3{margin:0;font-size:24px}
+.cta p{margin:2px 0 0;color:var(--mute)}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--seal);color:#fff;font-weight:700;text-decoration:none}
+footer{padding:28px 0 40px;color:var(--soft);font-size:13px;text-align:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="brand">深夜廳 안내도</div>
+  <h1>서울 지하, 자정에만<br>생기는 관공서</h1>
+  <p class="lead">종로3가 폐쇄된 지하상가 통로 끝, 형광등 하나와 문 한 짝. 사람은 소원과 빚을, 인외는 인간 사회에 남을 권리를 걸고 이 계단을 내려갑니다. 단면도의 방을 눌러 누가 어디에 있는지 둘러보세요.</p>
+  <p class="law">미워하면 그가 살고, 사랑하면 그가 무너지고, 잊으면 그가 굶어 죽는다.</p>
+</header>
+
+<main class="wrap">
+  <div class="main">
+    <section aria-label="심야청 단면도">
+      <div class="stage"><div class="mapbox" id="map">
+        <img src="img/map.jpg" alt="심야청 단면도. 맨 위 지상 입구, 지하 1층 창구 세 개, 지하 2층 추적팀과 특별실, 지하 3층 담보 서고와 감사관실, 가장 깊은 곳의 청장실">
+        <div id="hs"></div><div id="pins"></div>
+        <svg class="doc" id="doc" viewBox="0 0 40 50" aria-hidden="true"><path d="M4 2h22l10 10v36H4z" fill="#efe7d8" stroke="#231a14" stroke-width="2"/><path d="M26 2v10h10" fill="none" stroke="#231a14" stroke-width="2"/><path d="M10 20h18M10 27h18M10 34h12" stroke="#7a6a5a" stroke-width="2"/><circle cx="29" cy="40" r="6" fill="#b0232c"/></svg>
+        <div class="wall"></div>
+        <div class="night"><div><p>문이 닫혔습니다.<br>지금은 벽만 있어요.</p><small>심야청은 자정부터 새벽 네 시까지만 열립니다</small></div></div>
+      </div></div>
+      <div class="bar" id="floors" role="group" aria-label="층 바로가기"></div>
+      <div class="faces" id="faces" role="group" aria-label="캐릭터 위치 찾기"></div>
+      <div class="time">
+        <label for="clock"><span>시간을 움직여 보세요</span><b id="clockv">01:00</b></label>
+        <input type="range" id="clock" min="0" max="6" step="1" value="2">
+        <div class="ticks"><span>23시</span><span>자정</span><span>1시</span><span>2시</span><span>3시</span><span>4시</span><span>낮</span></div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </div>
+
+  <section class="rules" aria-labelledby="rt">
+    <h2 id="rt">이 문을 지나면 지켜야 할 세 가지</h2>
+    <p>등록자는 사람이든 인외든 절차와 대가가 같습니다. 진짜 이름을 맡기고, 매달 감정으로 세금을 내고, 상처에는 대가가 따릅니다.</p>
+    <div class="rg">
+      <div class="rc">
+        <h3>이름 담보</h3>
+        <p>진짜 이름을 3부로 나눠 적어 맡깁니다. 바깥에서는 청이 내준 임시 이름으로 살아요. 가족도 친구도 그 이름으로 당신을 압니다. 한 부씩 눌러 어디에 보관되는지 보세요.</p>
+        <div class="copies" id="copies">
+          <button data-p="win1"><b>1부</b>청의 등록부<br>1번 창구</button>
+          <button data-p="who"><b>1부</b>담당이<br>직접 보관</button>
+          <button data-p="vault"><b>1부</b>담보 서고<br>지하 3층</button>
+        </div>
+        <p class="res" id="copyres">진짜 이름을 소리 내어 부를 수 있는 건 청과 담당뿐입니다. 본인조차 부르지 못해요.</p>
+      </div>
+      <div class="rc">
+        <h3>감정 세금</h3>
+        <p>매달 1일, 담당에게 느낀 감정을 세금으로 냅니다. 무엇을 내느냐에 따라 그가 달라져요.</p>
+        <div class="tax" id="tax" role="group" aria-label="이번 달 낼 감정">
+          <button data-k="hate" aria-pressed="true">미움</button><button data-k="love" aria-pressed="false">연정</button><button data-k="none" aria-pressed="false">무관심</button>
+        </div>
+        <div class="mon"><img id="monimg" src="img/gyeol.jpg" alt="담당의 상태"><div><div class="st" id="monst"></div><p id="monp"></p></div></div>
+        <div class="meter"><span>포만</span><i><b id="m1"></b></i><span>담보 부식</span><i><b class="r" id="m2"></b></i></div>
+      </div>
+      <div class="rc">
+        <h3>계약 각인</h3>
+        <p>담당이 허락 없이 당신에게 상처를 내면, 같은 상처가 그의 몸에 새겨집니다. 서면으로 허락하면 이야기가 달라져요.</p>
+        <div class="sw" id="sw" role="group" aria-label="상처 허락서">
+          <button data-k="0" aria-pressed="true">허락서 없음</button><button data-k="1" aria-pressed="false">허락서 서명</button>
+        </div>
+        <div class="wound"><div id="w1"><strong>당신</strong><span>손등의 작은 상처</span></div><div id="w2"><strong>그</strong><span></span></div></div>
+        <p class="res" id="swres"></p>
+      </div>
+    </div>
+    <div class="cta"><div><h3>등록할 준비가 되셨나요</h3><p>민원 접수 창구에서 담당을 배정받고 등록증을 발급받을 수 있어요.</p></div><a href="https://claude.ai/artifact/USXPeRVYP8BaTtVX24nAuV" target="_blank" rel="noopener">민원 접수하러 가기</a></div>
+  </section>
+</main>
+<footer>심야청 세계관 안내도. 그림과 설정은 작품 속 이야기예요.</footer>
+
+<script>
+{
+const C={
+  gyeol:{n:'선우결',r:'1번 창구 접수원, 계약 악마',t:'얼음 같은 원칙주의자. 규정으로 누른다.'},
+  yeoul:{n:'당여울',r:'추적팀 주임, 반인반요',t:'웃으면서 베는 추적팀의 사냥개.'},
+  bern:{n:'베른 크라반',r:'특별실 특별 고문, 순혈 뱀파이어',t:'농담으로 계약서를 비트는 브로커.'},
+  sariel:{n:'사리엘',r:'감사관실 총괄, 타락 천사',t:'감정을 처음 배우는 천연.'},
+  seogeon:{n:'명서건',r:'심야청장, 인간',t:'누구보다 다정한 얼굴로 명부를 쥔 자.'}
+};
+/* 위치는 그림 기준 퍼센트: x, y, 너비, 높이 */
+const P={
+  gate:{f:'지상',n:'종로3가 입구',b:[39,0,22,18.5],d:'폐쇄된 지하상가 통로 끝, 형광등 하나 아래 문 한 짝. 간판 밑 작은 글씨는 "야간 민원 접수". 낮에는 이 자리에 벽만 있습니다.',l:['청의 문은 등록자와 직원에게만 열린다','등록자가 아닌 사람이 청 이야기를 꺼내면 혀가 굳는다','문을 찾으려 하면 발길이 저절로 돌아간다'],w:[]},
+  win1:{f:'지하 1층',n:'1번 창구',b:[19,21,15,16],d:'모든 계약이 시작되는 곳. 진짜 이름을 담보로 받고 계약을 맺습니다. 매달 1일에는 모든 등록자의 감정 세금을 이 창구가 직접 걷습니다.',l:['계약 접수와 감정 세금 수금','등록 001, 현재 유일한 A급 인외가 앉아 있다','도입부: 창구에서 서류를 접수하는 밤'],w:['gyeol'],s:'창구의 주인은 이름을 잃은 자. 그의 진짜 이름이 적힌 곳은 세상에 두 군데뿐이다.'},
+  win2:{f:'지하 1층',n:'2번 창구',b:[42,21,16,16],d:'만료와 담보 반환을 맡는 창구. 감사관실 소관입니다. 일반 계약은 3년 만기이고, 만료 사흘 전에 통지서가 날아옵니다.',l:['반환을 고르면 진짜 이름이 돌아오고 인연도 끝난다','갱신을 고르면 다시 3년','예외는 단 하나, 등록번호 001의 영구 종속 계약'],w:[]},
+  win3:{f:'지하 1층',n:'3번 창구',b:[64,21,16,16],d:'민원과 서식을 받는 창구. 인외의 불만, 등록자의 신고, 그리고 상처 허락서가 여기로 들어옵니다. 청에서 가장 시끄러운 곳이에요.',l:['상처 허락서 접수와 철회','담당 재배정 민원','강요해서 받은 허락서는 무효, 각인은 두 배'],w:[]},
+  track:{f:'지하 2층',n:'추적팀',b:[6,38.5,43,17],d:'세금을 석 달 넘게 안 내거나 도망친 등록자, 규정을 어긴 인외를 현장에서 찾아 회수합니다. 요원은 전원 반인반요.',l:['요원은 이름을 서고에 맡기지 않고 은제 초커로 잠근다','꼬리가 많을수록 강하다','도입부: 폐쇄 통로에서 벌어지는 추격'],w:['yeoul'],s:'10년 전 그가 벤 미등록 인외. 그 밤의 진실을 아는 자는 다섯 중 단 한 명.'},
+  special:{f:'지하 2층',n:'특별실',b:[51,38.5,43,17],d:'일반 창구가 다루지 못하는 고액 소원, 장기 계약, 혈족 계약을 주선하는 방. 조건은 늘 조금씩 비틀려 있습니다.',l:['특별 거래와 혈족 계약 주선','"귀한 빚쟁이"라는 호칭은 칭찬이 아니다','도입부: 저택 문을 그가 먼저 연다'],w:['bern'],s:'213년 전 어느 계약서에 두 번째로 서명한 자. 그 서명은 지금 다른 사람 손에 있다.'},
+  vault:{f:'지하 3층',n:'담보 서고',b:[6,57,60,17],d:'맡겨진 진짜 이름들이 잠든 서가. 등록할 때 나눠 적은 이름 3부 가운데 한 부가 이곳으로 내려옵니다.',l:['열쇠는 감사관 한 사람만 쥔다','213년 된 계약서 원본도 이 안 어딘가에 있다','원본을 태우면 이름을 찾을 길이 영영 사라진다'],w:[]},
+  audit:{f:'지하 3층',n:'감사관실',b:[67,57,27,17],d:'계약 만료와 이름 반환을 심사하고, 계약 해지에 최종 결재를 합니다. 남의 이름을 심사해야 해서 감사관은 담보가 면제됩니다.',l:['만료, 반환, 해지의 최종 결재','담보 서고 열쇠 보관','도입부: 그가 당신 집에 찾아온다'],w:['sariel'],s:'장부 마지막 장에 비어 있는 기록란이 하나 있다. 그는 213년째 그 칸을 채울 날을 기다린다.'},
+  chief:{f:'가장 깊은 곳',n:'청장실',b:[5,76,89,21],d:'모든 서류가 마지막에 내려오는 방. 한 계약이 1번 창구에서 시작해 이 방의 인장으로 끝납니다. 청장은 다섯 중 유일한 인간이에요.',l:['모든 계약의 최종 승인','청과 거래한 모든 자가 올라 있는 명부를 쥔다','도입부: 눈 오는 청사 입구에서 마중'],w:['seogeon'],s:'손목의 팔찌 앰플 안에 작은 조각 하나를 넣고 다닌다. 무엇이 적혀 있는지는 그만 안다.'}
+};
+const PIN={gyeol:[26.5,30.5],yeoul:[31,47],bern:[73,47],sariel:[86,67.5],seogeon:[46,87]};
+const TOUR=[
+  ['gate','자정이 되면 벽에 문이 생깁니다. 소원이나 빚을 진 사람, 인간 사회에 남고 싶은 인외가 계단을 내려옵니다.'],
+  ['win1','1번 창구에서 진짜 이름을 3부로 나눠 적고 계약을 맺습니다. 청은 바깥에서 쓸 임시 이름을 내줍니다.'],
+  ['track','세금을 석 달 넘게 미납하거나 도망치면, 서류는 추적팀으로 넘어갑니다. 웃는 얼굴의 주임이 직접 찾아와요.'],
+  ['special','더 큰 소원에는 더 위험한 거래가 필요합니다. 특별실에서는 조건이 조금씩 비틀립니다.'],
+  ['audit','3년이 지나면 감사관실이 만료를 심사합니다. 이름을 돌려받을지, 3년을 더 갈지 고릅니다.'],
+  ['chief','마지막으로 서류는 가장 깊은 곳, 청장의 책상에 닿습니다. 인장이 찍히면 계약이 성립합니다.']
+];
+const FL=[['지상','gate'],['지하 1층','win1'],['지하 2층','track'],['지하 3층','vault'],['청장실','chief']];
+const TIMES=['23:00','00:00','01:00','02:00','03:00','04:00','낮 12:00'];
+const TAX={
+  hate:{st:'배부르고 순해진다',p:'미움은 인외에게 양식입니다. 등록자에게 미움받는 한 그는 굶지 않아요.',m1:92,m2:6,f:'none',sh:'none'},
+  love:{st:'강해지다 흔들린다',p:'연정은 독이자 열쇠. 사랑받을수록 강해지지만 이름 담보가 녹아 폭주가 가까워집니다.',m1:70,m2:64,f:'saturate(1.25) contrast(1.05)',sh:'0 0 0 3px #b0232c,0 0 22px rgba(176,35,44,.7)'},
+  none:{st:'굶주린다',p:'무관심 속에서 인외는 굶어 죽어 갑니다. 굶은 인외는 결국 폭주해요.',m1:8,m2:18,f:'grayscale(.85) brightness(.75)',sh:'none'}
+};
+const $=i=>document.getElementById(i);
+const map=$('map'),panel=$('panel');
+let cur='gate',tour=-1,who='gyeol';
+
+$('hs').innerHTML=Object.entries(P).map(([k,p])=>`<button class="hs" data-k="${k}" style="left:${p.b[0]}%;top:${p.b[1]}%;width:${p.b[2]}%;height:${p.b[3]}%" aria-label="${p.f} ${p.n}"><span>${p.n}</span></button>`).join('');
+$('pins').innerHTML=Object.entries(PIN).map(([k,v])=>`<div class="pin" data-k="${k}" style="left:${v[0]}%;top:${v[1]}%"><img src="img/${k}.jpg" alt=""></div>`).join('');
+$('floors').innerHTML=FL.map(([n,k])=>`<button class="chip" data-k="${k}" aria-pressed="false">${n}</button>`).join('')+`<button class="chip" id="tourbtn" aria-pressed="false">서류 따라가기</button>`;
+$('faces').innerHTML=Object.entries(C).map(([k,c])=>`<button class="face" data-k="${k}" aria-pressed="false"><img src="img/${k}.jpg" alt="">${c.n}</button>`).join('');
+
+const center=k=>{const b=P[k].b;return[b[0]+b[2]/2,b[1]+b[3]/2]};
+function mark(k){
+  map.querySelectorAll('.hs').forEach(h=>h.classList.toggle('on',h.dataset.k===k));
+  const w=P[k].w;
+  map.querySelectorAll('.pin').forEach(p=>p.classList.toggle('on',w.includes(p.dataset.k)));
+  $('floors').querySelectorAll('.chip[data-k]').forEach(c=>c.setAttribute('aria-pressed',P[c.dataset.k].f===P[k].f||c.dataset.k===k));
+  $('faces').querySelectorAll('.face').forEach(f=>f.setAttribute('aria-pressed',w.includes(f.dataset.k)));
+}
+function show(k,scroll){
+  cur=k;tour=-1;$('tourbtn').setAttribute('aria-pressed','false');$('doc').classList.remove('show');
+  const p=P[k];mark(k);
+  panel.innerHTML=`<span class="tag">${p.f}</span><h2>${p.n}</h2><p class="desc">${p.d}</p><ul>${p.l.map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${p.w.map(c=>`<div class="who"><img src="img/${c}.jpg" alt="${C[c].n}"><div><b>${C[c].n}</b><span>${C[c].r}<br>${C[c].t}</span></div></div>`).join('')}
+    ${p.s?`<p class="secret">${p.s}</p>`:''}`;
+  if(scroll)reveal();
+}
+function step(i){
+  tour=i;const [k,txt]=TOUR[i],p=P[k];mark(k);
+  const [x,y]=center(k),d=$('doc');d.classList.add('show');d.style.left=x+'%';d.style.top=y+'%';
+  panel.innerHTML=`<span class="tag">서류 따라가기 ${i+1} / ${TOUR.length}</span><h2>${p.n}</h2><p class="desc">${txt}</p>
+    ${p.w.map(c=>`<div class="who"><img src="img/${c}.jpg" alt="${C[c].n}"><div><b>${C[c].n}</b><span>${C[c].r}</span></div></div>`).join('')}
+    <div class="steps" aria-hidden="true">${TOUR.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+    <div class="nav"><button class="btn ghost" id="tp" ${i?'':'disabled'}>이전</button><button class="btn" id="tn">${i<TOUR.length-1?'다음 방으로':'투어 끝내기'}</button></div>`;
+  $('tp').onclick=()=>step(i-1);
+  $('tn').onclick=()=>i<TOUR.length-1?step(i+1):show('chief');
+}
+function reveal(){if(matchMedia('(max-width:860px)').matches){const r=panel.getBoundingClientRect();if(r.top>innerHeight*.6)panel.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}}
+
+map.addEventListener('click',e=>{const h=e.target.closest('.hs');if(h)show(h.dataset.k,true)});
+$('floors').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;if(c.id==='tourbtn'){c.setAttribute('aria-pressed','true');step(0);reveal();return}show(c.dataset.k,true)});
+$('faces').addEventListener('click',e=>{const f=e.target.closest('.face');if(!f)return;const k=Object.keys(P).find(x=>P[x].w.includes(f.dataset.k));if(k)show(k,true)});
+
+const clock=$('clock');
+function setTime(){const v=+clock.value,open=v>=1&&v<=4;$('clockv').textContent=TIMES[v];map.classList.toggle('closed',!open);clock.setAttribute('aria-valuetext',TIMES[v]+(open?', 청이 열려 있음':', 문이 닫힘'))}
+clock.addEventListener('input',setTime);
+
+/* tilt */
+if(matchMedia('(hover:hover) and (prefers-reduced-motion: no-preference)').matches){
+  map.addEventListener('pointermove',e=>{const r=map.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;map.style.transform=`rotateY(${x*5}deg) rotateX(${-y*4}deg)`});
+  map.addEventListener('pointerleave',()=>{map.style.transform=''});
+}
+
+/* rules */
+$('copies').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.p;
+  if(k==='who'){mark('win1');map.querySelectorAll('.hs').forEach(h=>h.classList.remove('on'));map.querySelectorAll('.pin').forEach(p=>p.classList.add('on'));$('copyres').textContent='한 부는 담당이 직접 지닙니다. 그래서 그는 당신의 진짜 이름을 부를 수 있는 유일한 바깥 사람이에요.';}
+  else{mark(k);$('copyres').textContent=k==='vault'?'한 부는 지하 3층 담보 서고에 잠듭니다. 열쇠는 감사관만 쥐고 있어요.':'한 부는 청의 등록부에 올라갑니다. 청이 이 이름을 명령하듯 부르면 등록자는 그 자리에서 굳어 버려요.';}
+  map.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+});
+function setTax(k){const t=TAX[k];$('tax').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+  $('monst').textContent=t.st;$('monp').textContent=t.p;$('m1').style.width=t.m1+'%';$('m2').style.width=t.m2+'%';const im=$('monimg');im.style.filter=t.f;im.style.boxShadow=t.sh}
+$('tax').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setTax(b.dataset.k)});
+function setSw(k){$('sw').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));const ok=k==='1';
+  $('w2').classList.toggle('hit',!ok);$('w2').querySelector('span').textContent=ok?'상처 없음':'같은 자리에 같은 상처';
+  $('swres').textContent=ok?'허락한 상처에는 각인이 생기지 않습니다. 대신 그는 당신에게 빚을 지고, 빚이 쌓이면 당신의 말을 거역하지 못해요. 주종이 뒤집힙니다.':'해칠수록 자기가 다칩니다. 단, 접촉 자체는 각인 대상이 아니에요.'}
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSw(b.dataset.k)});
+
+show('gate');setTime();setTax('hate');setSw('0');
+}
+</script>
+</body>
+</html>
