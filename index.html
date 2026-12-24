@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1번 창구 계약서</title>
+<meta name="claude:search" content="결과를 이미지로 저장할 수 있다. 심야청 1번 창구에서 계약 악마 선우결과 계약서를 쓰는 인터랙티브 체험. 소원을 적고 수수료를 고르고 조항을 읽은 뒤 손가락으로 직접 서명하면 붉은 도장이 찍힌 계약서가 발급된다. 가려진 조항을 눌러 보는 숨은 장면이 있다. 관공서 서류 느낌의 캐릭터 챗 세계관 체험, 계약서 작성 게임.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+.law{list-style:none;padding:0;margin:0 0 14px;font-size:15px}
+.law li{padding:8px 0;border-bottom:1px dotted var(--line);display:grid;grid-template-columns:3.6em minmax(0,1fr);gap:6px}
+.law li b{font-family:"Nanum Myeongjo",serif;color:var(--seal)}
+.law .x{display:inline;background:var(--ink);color:var(--ink);border:0;border-radius:2px;padding:0 6px;cursor:pointer;font-size:15px;line-height:1.6;text-align:left}
+.law .x.open{background:transparent;color:var(--ink);font-family:"Nanum Myeongjo",serif;font-weight:700;cursor:default}
+.check{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px;cursor:pointer}
+.check input{width:22px;height:22px;accent-color:var(--seal)}
+.pad{position:relative;margin-top:6px}
+canvas{display:block;width:100%;height:170px;background:#fbf7ef;border:1px dashed var(--mute);border-radius:6px;touch-action:none;cursor:crosshair}
+.pad span{position:absolute;left:14px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+.modal{position:fixed;inset:0;background:rgba(5,8,20,.82);display:grid;place-items:center;padding:16px;z-index:9}
+.modal[hidden]{display:none}
+.modal .paper{max-width:420px;width:100%}
+.modal h2{margin:0 0 8px;font-size:22px}
+.done{position:relative}
+.done dl{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:8px 10px;margin:0 0 12px;font-size:15px}
+.done dt{color:var(--mute)}
+.done dd{margin:0;overflow-wrap:anywhere}
+.sig{height:90px;width:auto;max-width:70%;margin:4px 0 0}
+.stamp{position:absolute;right:18px;bottom:18px;width:104px;height:104px;border:4px solid var(--seal);border-radius:50%;color:var(--seal);display:grid;place-items:center;text-align:center;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:15px;line-height:1.2;transform:rotate(-12deg);opacity:.88;animation:st .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes st{0%{transform:scale(2.2) rotate(-12deg);opacity:0}100%{transform:scale(1) rotate(-12deg);opacity:.88}}
+.memo{font-family:"Nanum Pen Script",cursive;font-size:25px;color:#1d2a5a;margin:10px 0 0;transform:rotate(-2deg)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>深夜廳</b><span>1번 창구, 선우결</span></div>
+  <div id="view"></div>
+  <p class="foot">심야청 캐릭터 체험. 입력한 내용은 이 기기 밖으로 나가지 않아요.</p>
+</div>
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+  <div class="paper"><h2 id="mt">정말 서명하시겠습니까?</h2><p>서명 후에는 철회할 수 없습니다. 받은 수수료는 돌려드리지 않습니다.</p>
+  <div class="row"><button class="btn ghost" id="no">다시 생각하기</button><button class="btn" id="yes">서명합니다</button></div></div>
+</div>
+<script>
+{
+const COST=[
+  ['첫사랑의 기억 한 장면','확인했습니다. 회수한 기억은 반환되지 않습니다. 그 장면이 아팠다는 사실만은 남겨 드립니다.'],
+  ['앞으로 3년 동안의 새벽 네 시','새벽 네 시는 청이 문을 닫는 시각입니다. 그 시각마다 당신은 이유 없이 깰 겁니다. 규정상 문제없습니다.'],
+  ['가장 좋아하는 노래의 후렴','접수합니다. 앞으로 그 노래는 후렴 직전에서 끊깁니다. 웃으실 일은 아닙니다.'],
+  ['이름 한 글자','…그 이름, 함부로 걸지 마. <br>실례했습니다. 규정상 이름은 3부로 나누어 받습니다. 이번 한 번은 제가 보관하겠습니다.']
+];
+const SECRET=['그 칸은 비워 두십시오.','읽으셔도 바뀌는 건 없습니다.','…알겠습니다. 읽으십시오.'];
+const $=i=>document.getElementById(i),V=$('view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const face='<img src="img/face.jpg" alt="선우결">';
+let S;
+const fresh=()=>({step:0,wish:'',cost:-1,temp:'',read:false,peek:0,sig:'',no:'',date:'',hesitated:false});
+const save=()=>{try{localStorage.setItem('simya-gyeol',JSON.stringify(S))}catch(e){}};
+const bar=n=>`<div class="steps" aria-hidden="true">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`;
+function go(n){S.step=n;save();render();scrollTo({top:0});const h=V.querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+
+function render(){
+  const s=S.step;
+  if(s===0){V.innerHTML=`<div class="hero"><img src="img/bg.jpg" alt="자정을 가리키는 시계 아래 1번 창구에 앉은 선우결"><div class="ov">
+    <span class="sign">1번 창구 계약 접수</span><h1>값은<br>내가 정한다</h1>
+    <p>심야청의 모든 계약은 이 창구에서 시작됩니다. 소원을 적고, 수수료를 고르고, 서명하십시오.</p>
+    <div class="row"><button class="btn" id="go">창구 앞에 선다</button></div></div></div>`;
+    $('go').onclick=()=>go(1);return}
+  if(s===1){V.innerHTML=`${bar(1)}<form class="paper" id="f" novalidate><div class="ph"><h2>소원 신청</h2><span>1번 창구</span></div>
+    <div class="speak">${face}<p id="say">접수인. 원하시는 것을 한 줄로 적으십시오. 길게 쓰셔도 한 줄만 읽습니다.</p></div>
+    <label class="f" for="wish">소원</label><textarea id="wish" maxlength="60" placeholder="예: 다시 그림을 그릴 수 있게 해 주세요">${esc(S.wish)}</textarea>
+    <div class="err" id="e"></div>
+    <div class="row"><button type="button" class="btn ghost" id="back">이전</button><button class="btn">수수료 고르기</button></div></form>`;
+    $('wish').oninput=e=>{const v=e.target.value;if(/진짜\s*이름|본명/.test(v))$('say').textContent='그 이름, 어디서 들었지. …소원란에는 소원만 적으십시오.';else if(/선우\s*결/.test(v))$('say').textContent='그건 청이 내준 임시 이름입니다. 소원란에는 소원만 적으십시오.'};
+    $('back').onclick=()=>go(0);
+    $('f').onsubmit=e=>{e.preventDefault();const w=$('wish').value.trim();if(!w){$('e').textContent='빈 칸은 접수하지 않습니다.';$('wish').focus();return}S.wish=w;go(2)};return}
+  if(s===2){V.innerHTML=`${bar(2)}<div class="paper"><div class="ph"><h2>등록 수수료</h2><span>하나만 고르십시오</span></div>
+    <div class="speak">${face}<p id="say">${(()=>{const t=new Date();return t.getFullYear()===2026&&t.getMonth()===11&&t.getDate()>=25})()?'연말 특별 민원 기간이라 수수료는 면제입니다. 그래도 서식상 하나는 고르십시오.':'값은 제가 정했습니다. 이 넷 중 하나만 고르십시오.'}</p></div>
+    ${COST.map((c,i)=>`<button class="opt" data-i="${i}" aria-pressed="${S.cost===i}">${c[0]}</button>`).join('')}
+    <div class="row"><button class="btn ghost" id="back">이전</button><button class="btn" id="next" ${S.cost<0?'disabled':''}>계약서 받기</button></div></div>`;
+    if(S.cost>=0)$('say').innerHTML=COST[S.cost][1];
+    V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.cost=+b.dataset.i;save();V.querySelectorAll('.opt').forEach(x=>x.setAttribute('aria-pressed',x===b));$('say').innerHTML=COST[S.cost][1];$('next').disabled=false});
+    $('back').onclick=()=>go(1);$('next').onclick=()=>go(3);return}
+  if(s===3){V.innerHTML=`${bar(3)}<div class="paper"><div class="ph"><h2>계약서</h2><span>深夜廳 제1호 서식</span></div>
+    <label class="f" for="temp">갑의 임시 이름</label><input type="text" id="temp" maxlength="12" autocomplete="off" placeholder="예: 서하윤" value="${esc(S.temp)}">
+    <div class="err" id="e"></div>
+    <ul class="law">
+      <li><b>제1조</b><span>갑은 아래 소원을 심야청에 신청한다. "${esc(S.wish)}"</span></li>
+      <li><b>제2조</b><span>등록 수수료: ${COST[S.cost][0]}.</span></li>
+      <li><b>제3조</b><span>갑은 진짜 이름을 3부로 나누어 담보로 맡긴다.</span></li>
+      <li><b>제4조</b><span>매달 1일, 1번 창구 징수원이 감정 세금을 직접 수금한다.</span></li>
+      <li><b>제5조</b><span>담당 인외가 허락 없이 갑에게 상처를 내면, 같은 상처가 그에게 새겨진다.</span></li>
+      <li><b>제6조</b><span><button class="x ${S.peek>=3?'open':''}" id="x">${S.peek>=3?'접수원은 갑의 진짜 이름을 부르지 않는다.':'■■■■■■■■■■■■■■'}</button></span></li>
+    </ul>
+    <div class="speak">${face}<p id="say">${S.peek?SECRET[Math.min(S.peek,3)-1]:'조항을 끝까지 읽으십시오. 대부분은 읽지 않습니다.'}</p></div>
+    <label class="check"><input type="checkbox" id="read" ${S.read?'checked':''}> 모든 조항을 읽었습니다</label>
+    <div class="row"><button class="btn ghost" id="back">이전</button><button class="btn" id="next" ${S.read?'':'disabled'}>서명하러 가기</button></div></div>`;
+    $('x').onclick=()=>{if(S.peek>=3)return;S.peek++;save();$('say').textContent=SECRET[S.peek-1];if(S.peek>=3){$('x').classList.add('open');$('x').textContent='접수원은 갑의 진짜 이름을 부르지 않는다.'}};
+    $('read').onchange=e=>{S.read=e.target.checked;$('next').disabled=!S.read;save()};
+    $('temp').oninput=e=>{S.temp=e.target.value};
+    $('back').onclick=()=>go(2);
+    $('next').onclick=()=>{S.temp=$('temp').value.trim();if(!S.temp){$('e').textContent='임시 이름이 없으면 갑이 성립하지 않습니다.';$('temp').focus();return}go(4)};return}
+  if(s===4){V.innerHTML=`${bar(4)}<div class="paper"><div class="ph"><h2>서명</h2><span>갑 ${esc(S.temp)}</span></div>
+    <div class="speak">${face}<p id="say">${S.hesitated?'현명합니다. 대부분은 그 버튼을 누르지 않습니다. 다시 서명하시겠습니까?':'아래 칸에 서명하십시오. 손가락으로 쓰셔도 됩니다.'}</p></div>
+    <div class="pad"><canvas id="cv" aria-label="서명 칸. 손가락이나 마우스로 서명하세요"></canvas><span>여기에 서명</span></div>
+    <div class="err" id="e"></div>
+    <div class="row"><button class="btn ghost" id="clr">다시 쓰기</button><button class="btn" id="sign">서명 완료</button></div>
+    <div class="row"><button class="btn ghost" id="back">조항 다시 보기</button></div></div>`;
+    pad();$('back').onclick=()=>go(3);return}
+  if(s===5){done();return}
+}
+
+let ink=0;
+function pad(){
+  const cv=$('cv'),ctx=cv.getContext('2d'),dpr=Math.max(1,devicePixelRatio||1);
+  const size=()=>{const r=cv.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;ctx.scale(dpr,dpr);ctx.lineWidth=2.6;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#231a14';ink=0};
+  size();let down=false,last=null;
+  const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  cv.onpointerdown=e=>{down=true;last=pt(e);cv.setPointerCapture(e.pointerId)};
+  cv.onpointermove=e=>{if(!down)return;const p=pt(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();ink+=Math.hypot(p[0]-last[0],p[1]-last[1]);last=p};
+  cv.onpointerup=cv.onpointercancel=()=>{down=false};
+  $('clr').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);ink=0};
+  $('sign').onclick=()=>{if(ink<40){$('e').textContent='서명이 확인되지 않습니다. 조금 더 길게 쓰십시오.';return}$('modal').hidden=false;$('yes').focus()};
+}
+$('no').onclick=()=>{$('modal').hidden=true;S.hesitated=true;save();$('say').textContent='현명합니다. 대부분은 그 버튼을 누르지 않습니다. 다시 서명하시겠습니까?'};
+$('yes').onclick=()=>{$('modal').hidden=true;S.sig=$('cv').toDataURL('image/png');const d=new Date();
+  S.date=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;
+  S.no=`1-${d.getFullYear()}-${String(Math.floor(Math.random()*9000)+1000)}`;go(5)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('modal').hidden)$('no').click()});
+
+function done(){
+  const named=S.cost===3;
+  V.innerHTML=`<div class="paper done"><div class="ph"><h2>계약 체결</h2><span>No. ${esc(S.no)}</span></div>
+    <dl><dt>갑</dt><dd>${esc(S.temp)}</dd><dt>소원</dt><dd>${esc(S.wish)}</dd><dt>수수료</dt><dd>${COST[S.cost][0]}</dd><dt>체결일</dt><dd>${esc(S.date)}</dd><dt>접수</dt><dd>1번 창구 징수원 선우결</dd></dl>
+    ${named?'<p class="memo">이 계약서는 내가 보관한다. 다른 창구로 넘기지 말 것.</p>':''}
+    <div style="padding-right:110px;min-height:110px"><small style="color:var(--mute);font-size:13px">갑의 서명</small><img class="sig" src="${S.sig}" alt="내 서명"></div>
+    <div class="stamp" aria-hidden="true">深夜廳<br>1번 창구<br>접수</div>
+  </div>
+  <div class="speak" style="margin-top:18px">${face}<p>${named?'접수 완료했습니다. …다음 달 1일에 직접 가겠습니다. 이번엔 수금 때문만은 아닙니다.':'접수 완료했습니다. 다음 달 1일, 찾아뵙겠습니다. 미납은 권하지 않습니다.'}</p></div>
+  <div class="row"><button class="btn" id="copy">계약서 복사하기</button><button class="btn dark" id="again">새 계약서 쓰기</button></div>
+  <div class="toast" id="toast" role="status">복사한 계약서를 위프 유저노트에 붙여 넣으면 선우결이 기억합니다.</div>`;
+  $('copy').onclick=async()=>{const t=`[深夜廳 1번 창구 계약서] No. ${S.no}\n갑: ${S.temp}\n소원: ${S.wish}\n수수료: ${COST[S.cost][0]}\n체결일: ${S.date}\n접수: 1번 창구 선우결`;let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}
+    $('toast').textContent=ok?'계약서를 복사했어요.':'복사가 막혀 있어요. 화면을 캡처해 주세요.'};
+  $('again').onclick=()=>{S=fresh();save();go(0)};
+}
+
+function start(d){let sv=null;try{sv=JSON.parse(localStorage.getItem('simya-gyeol')||'null')}catch(e){}
+  S=Object.assign(fresh(),d&&d.step!=null?d:(sv||{}));if(S.step===5&&!S.sig)S.step=4;render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="saveimg.js" data-target=".paper.done" data-name="심야청-1번창구-계약서"></script>
+</body>
+</html>
