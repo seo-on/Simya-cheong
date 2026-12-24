@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>청장실 입청 심사</title>
+<meta name="claude:search" content="결과를 이미지로 저장할 수 있다. 심야청장 명서건에게 면접을 보고 부서를 배정받는 인터랙티브 체험. 질문 네 개에 답하면 1번 창구 보조, 추적팀, 특별실, 감사관실, 청장 비서실 중 한 곳에 배정되어 사원증이 발급되고, 마지막에 서류 원본을 확인하면 반전이 있다. 청장실의 호두나무 책상과 밤의 서울 지붕 느낌의 캐릭터 챗 세계관 체험, 부서 배정 테스트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+.id{background:#f6f1e6;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 20px 44px rgba(0,0,0,.55);position:relative;max-width:420px;margin:0 auto}
+.id .hd{background:#13204a;color:#e9e4d8;padding:12px 18px;display:flex;justify-content:space-between;align-items:center}
+.id .hd b{font-family:"Nanum Myeongjo",serif;letter-spacing:.14em;font-size:17px}
+.id .hd span{font-size:13px;color:#b9c2de}
+.id .bd{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;padding:18px}
+.ph2{width:104px;height:132px;border-radius:6px;background:linear-gradient(#d9d0bf,#c4b8a2);display:grid;place-items:center;font-family:"Nanum Myeongjo",serif;font-size:44px;font-weight:800;color:#5d4f40;border:1px solid var(--line)}
+.id h3{margin:0 0 2px;font-size:28px;line-height:1.1}
+.id .dept{color:var(--seal);font-weight:700;font-size:15px;margin:0 0 8px}
+.id dl{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 8px;margin:0;font-size:14px}
+.id dt{color:var(--mute)}
+.id dd{margin:0}
+.id .ft{border-top:1px dashed var(--line);padding:10px 18px;display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mute)}
+.chop{width:62px;height:62px;border:3px solid var(--seal);border-radius:8px;color:var(--seal);display:grid;place-items:center;text-align:center;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:13px;line-height:1.15;transform:rotate(-8deg)}
+.orig{position:relative;margin-top:18px}
+.orig .x{position:absolute;right:16px;top:76px;border:4px double var(--seal);color:var(--seal);font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:26px;padding:2px 14px;transform:rotate(-14deg);animation:st .5s cubic-bezier(.2,1.6,.4,1) both;background:rgba(239,231,216,.7)}
+@keyframes st{0%{transform:scale(2.2) rotate(-14deg);opacity:0}100%{transform:scale(1) rotate(-14deg);opacity:1}}
+.orig ul{list-style:none;padding:0;margin:0;font-size:15px}
+.orig li{padding:8px 0;border-bottom:1px dotted var(--line)}
+.orig li s{color:var(--mute)}
+.orig li em{font-style:normal;color:#1d2a5a;font-weight:700}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>深夜廳</b><span>청장실, 명서건</span></div>
+  <div id="view"></div>
+  <p class="foot">심야청 캐릭터 체험. 입력한 내용은 이 기기 밖으로 나가지 않아요.</p>
+</div>
+<script>
+{
+const D={
+  gyeol:['1번 창구 보조','1번 창구 보조로 결재할게요. 선우결 씨 옆자리예요. 말은 안 걸 거예요. 대신, 매달 1일엔 일찍 와요.'],
+  yeoul:['추적팀 요원','추적팀이에요. 여울이가 좋아하겠네요. 대신, 다치면 제일 먼저 저한테 보고해요. 여울이 말고 저한테.'],
+  bern:['특별실 비서','특별실 배정이에요. 베른 고문은 조심하고요. 대신, 그분이 뭘 제안하든 서명하기 전에 제 결재부터 받아요.'],
+  sariel:['감사관실 서기','감사관실이에요. 사리엘 씨가 질문을 많이 할 거예요. 대신, 대답은 천천히 해 줘요. 그분은 전부 기록하니까.'],
+  seogeon:['청장 비서실','청장 비서실. 제 옆이에요. 결재할게요. 대신, 제 일정은 당신만 알아야 해요.']
+};
+const K=['gyeol','yeoul','bern','sariel','seogeon'];
+const Q=[
+  ['추웠죠. 일단 앉아요. 일할 때 제일 중요한 게 뭐라고 생각해요?',['규칙','속도','협상','기록','사람']],
+  ['누가 규정을 어기는 걸 봤어요. 어떻게 할래요?',['바로 보고서를 쓴다','쫓아가서 잡는다','눈감아 주고 빚을 받아 둔다','왜 그랬는지 먼저 묻는다','조용히 청장님께만 알린다']],
+  ['야근 수당 대신 뭘 받고 싶어요? 편하게 골라요. 다 들어줄게요.',['정시 퇴근','편의점 단 거 무제한','좋은 와인 한 병','아무도 없는 서고 한 시간','청장님과 저녁 한 끼']],
+  ['마지막이에요. 만약 제가 당신한테 거짓말을 한다면요?',['증거부터 모은다','바로 따진다','모르는 척 이용한다','이유를 말해 줄 때까지 기다린다','같이 거짓말해 준다']]
+];
+const $=i=>document.getElementById(i),V=$('view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const face='<img src="img/face.jpg" alt="명서건">';
+let S;
+const fresh=()=>({step:0,name:'',ans:[],dept:'',no:'',date:'',react:''});
+const save=()=>{try{localStorage.setItem('simya-seogeon',JSON.stringify(S))}catch(e){}};
+function go(n){S.step=n;save();render();scrollTo({top:0});const h=V.querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+
+function card(){const d=D[S.dept];return `<div class="id"><div class="hd"><b>深夜廳 職員證</b><span>수습</span></div>
+  <div class="bd"><div class="ph2" aria-hidden="true">${esc([...S.name][0]||'')}</div><div><h3>${esc(S.name)}</h3><p class="dept">${d[0]}</p>
+  <dl><dt>사번</dt><dd>${esc(S.no)}</dd><dt>발급일</dt><dd>${esc(S.date)}</dd><dt>근무</dt><dd>00:00 ~ 04:00</dd><dt>자산 평가</dt><dd id="asset">${S.react==='thanks'?'산정 불가':'산정 중'}</dd></dl></div></div>
+  <div class="ft"><span>이 증을 지닌 자는 청의 문을 지날 수 있다</span><div class="chop">深夜<br>廳長</div></div></div>`}
+
+function render(){
+  const s=S.step;
+  if(s===0){V.innerHTML=`<div class="hero"><img src="img/bg.jpg" alt="밤의 청장실에서 손을 깍지 끼고 미소 짓는 명서건"><div class="ov">
+    <span class="sign">가장 깊은 곳, 청장실</span><h1>결재할게요.<br>대신,</h1>
+    <p>심야청에서 일하려면 청장의 면접을 통과해야 합니다. 질문은 네 개. 부서를 배정받으면 사원증이 나와요.</p>
+    <div class="row"><button class="btn" id="go">면접 보러 들어간다</button></div></div></div>`;
+    $('go').onclick=()=>go(1);return}
+  if(s===1){V.innerHTML=`<form class="paper" id="f" novalidate><div class="ph"><h2>입청 지원서</h2><span>청장실</span></div>
+    <div class="speak">${face}<p>의뢰인님, 오셨어요. 이름만 적어 줘요. 나머지는 제가 다 해 둘게요.</p></div>
+    <label class="f" for="nm">이름</label><input type="text" id="nm" maxlength="10" autocomplete="off" placeholder="예: 서하윤" value="${esc(S.name)}">
+    <div class="err" id="e"></div><div class="row"><button class="btn">면접 시작</button></div></form>`;
+    $('f').onsubmit=e=>{e.preventDefault();const n=$('nm').value.trim();if(!n){$('e').textContent='이름이 없으면 저도 결재를 못 해요.';return}S.name=n;go(2)};return}
+  if(s>=2&&s<=5){const i=s-2,[q,o]=Q[i];V.innerHTML=`<div class="steps" aria-hidden="true">${Q.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+    <div class="paper"><div class="ph"><h2>면접</h2><span>${i+1} / ${Q.length}</span></div>
+    <div class="speak">${face}<p>${q}</p></div>${o.map((x,k)=>`<button class="opt" data-k="${k}">${x}</button>`).join('')}
+    <div class="row"><button class="btn ghost" id="back">이전</button></div></div>`;
+    V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.k;if(i===Q.length-1)assign();go(s+1)});
+    $('back').onclick=()=>go(s-1);return}
+  if(s===6){V.innerHTML=`${card()}<div class="speak" style="margin-top:18px">${face}<p>${D[S.dept][1]}</p></div>
+    <div class="row"><button class="btn" id="orig">지원서 원본 확인하기</button></div>`;
+    $('orig').onclick=()=>go(7);return}
+  if(s===7){const r=S.react;V.innerHTML=`${card()}
+    <div class="paper orig"><div class="ph"><h2>지원서 원본</h2><span>청장실 보관</span></div><div class="x" aria-label="위조 도장">僞造</div>
+    <ul><li>이름: ${esc(S.name)}</li><li>소속 희망: <s>미기재</s> <em>${D[S.dept][0]}</em></li><li>신원 조회: <s>부적합</s> <em>적합</em></li><li>결재: 청장 명서건</li></ul></div>
+    <div class="speak" style="margin-top:18px">${face}<p>당신 지원서, 제가 위조했어요. 신원 조회 칸이요. 화내셔도 돼요.</p></div>
+    <div id="re">${r?'':`<div class="row"><button class="btn ghost" style="background:var(--paper)" id="mad">화낸다</button><button class="btn" id="ty">고맙다고 한다</button></div>`}</div>
+    <div class="toast" id="toast" role="status"></div>`;
+    if(r)react(r,true);else{$('mad').onclick=()=>react('mad');$('ty').onclick=()=>react('thanks')}return}
+}
+function react(r,quiet){S.react=r;save();
+  const t=r==='mad'?'네. 그 얼굴도 기록해 둘게요. …미안해요. 이건 조건 없이 하는 말이에요.':'…고맙다고요? 그런 말은 처음 들어서, 어떻게 갚아야 할지 모르겠네요. 두 배로 갚을게요. 아니, 세 배.';
+  $('re').innerHTML=`<div class="speak">${face}<p>${t}</p></div>
+    <div class="row"><button class="btn" id="copy">사원증 복사</button><button class="btn dark" id="again">다시 면접 보기</button></div>`;
+  if(r==='thanks'&&$('asset'))$('asset').textContent='산정 불가';
+  $('copy').onclick=async()=>{const d=D[S.dept],x=`[深夜廳 직원증] 수습\n이름: ${S.name}\n소속: ${d[0]}\n사번: ${S.no}\n발급일: ${S.date}\n비고: 청장이 지원서를 위조함 (${r==='mad'?'화냄':'고맙다고 함'})`;let ok=false;
+    try{await navigator.clipboard.writeText(x);ok=true}catch(e){const a=document.createElement('textarea');a.value=x;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(y){}a.remove()}
+    $('toast').textContent=ok?'복사했어요. 위프 유저노트에 붙여 넣으면 명서건이 기억해요.':'복사가 막혀 있어요. 화면을 캡처해 주세요.'};
+  $('again').onclick=()=>{S=fresh();save();go(0)};
+  if(!quiet)$('copy').focus();
+}
+function assign(){const n=[0,0,0,0,0];S.ans.forEach(k=>n[k]++);const m=Math.max(...n),top=n.map((v,i)=>v===m?i:-1).filter(i=>i>=0);
+  S.dept=K[top.includes(4)?4:top[Math.floor(Math.random()*top.length)]];const d=new Date();
+  S.date=`${d.getFullYear()}.${String(d.getMonth()+1).padStart(2,'0')}.${String(d.getDate()).padStart(2,'0')}`;S.no=`S-${String(d.getFullYear()).slice(2)}${String(Math.floor(Math.random()*900)+100)}`;S.react=''}
+function start(d){let sv=null;try{sv=JSON.parse(localStorage.getItem('simya-seogeon')||'null')}catch(e){}
+  S=Object.assign(fresh(),d&&d.step!=null?d:(sv||{}));if(S.step>=6&&!S.dept)S.step=0;if(S.step>=1&&!S.name)S.step=S.step?1:0;render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="saveimg.js" data-target=".id" data-name="심야청-직원증"></script>
+</body>
+</html>
