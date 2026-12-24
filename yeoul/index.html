@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>여우불 추적</title>
+<meta name="claude:search" content="결과를 이미지로 저장할 수 있다. 심야청 추적팀 주임 당여울과 함께하는 30초 여우불 추적 미니게임. 어두운 지하 골목에 떠오르는 푸른 여우불을 눌러 잡고, 붉은 미끼 불은 피하고, 가끔 나타나는 도망자 그림자를 잡으면 점수가 크게 오른다. 점수에 따라 당여울의 반응이 달라진다. 터치 반응 속도 게임, 캐릭터 챗 세계관 체험.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+.hud{display:flex;justify-content:space-between;align-items:center;margin:0 0 10px;font-size:15px}
+.hud b{font-family:"Nanum Myeongjo",serif;font-size:26px;color:var(--glow)}
+.hud .t b{color:#9fd0ff}
+.arena{position:relative;width:100%;aspect-ratio:3/4;max-height:68vh;border-radius:14px;overflow:hidden;background:#05070f;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.arena>img{width:100%;height:100%;object-fit:cover;filter:brightness(.32) saturate(.8)}
+.fire{position:absolute;width:64px;height:76px;margin:-38px 0 0 -32px;border:0;padding:0;background:none;cursor:pointer}
+.fire i{position:absolute;inset:0;border-radius:50% 50% 46% 46%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 70%,#fff 0 12%,#9fe0ff 22%,#3d8bff 48%,rgba(40,90,255,.0) 72%);animation:fl .5s ease-in-out infinite alternate}
+.fire.bad i{background:radial-gradient(circle at 50% 70%,#fff 0 10%,#ffb3a8 22%,#e0323c 48%,rgba(224,50,60,0) 72%)}
+.fire.run{width:70px;height:110px;margin:-55px 0 0 -35px}
+.fire.run i{border-radius:46% 46% 30% 30%;background:radial-gradient(ellipse at 50% 35%,rgba(10,10,14,.95) 0 24%,rgba(10,10,14,.75) 40%,rgba(10,10,14,0) 70%);animation:none;box-shadow:0 0 0 2px rgba(159,208,255,.5)}
+.fire.got i{animation:pop .3s ease-out forwards}
+@keyframes fl{from{transform:scale(.94) translateY(2px)}to{transform:scale(1.06) translateY(-3px)}}
+@keyframes pop{to{transform:scale(1.8);opacity:0}}
+.float{position:absolute;font-weight:700;font-size:18px;pointer-events:none;animation:up .7s ease-out forwards;color:#cfe8ff;text-shadow:0 1px 4px #000}
+.float.minus{color:#ffb3a8}
+@keyframes up{to{transform:translateY(-36px);opacity:0}}
+.bubble{position:absolute;left:12px;right:12px;top:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;pointer-events:none}
+.bubble img{width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid #9fd0ff}
+.bubble p{margin:0;background:rgba(7,11,25,.82);border:1px solid var(--rim);border-radius:4px 14px 14px 14px;padding:7px 12px;font-size:15px;min-height:38px}
+.count{position:absolute;inset:0;display:grid;place-items:center;font-family:"Nanum Myeongjo",serif;font-size:96px;font-weight:800;color:#cfe8ff;pointer-events:none}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 0;font-size:14px;text-align:center}
+.legend div{border:1px solid var(--rim);border-radius:10px;padding:10px 6px}
+.legend i{display:block;width:30px;height:36px;margin:0 auto 6px;border-radius:50% 50% 46% 46%/62% 62% 38% 38%}
+.lb{background:radial-gradient(circle at 50% 70%,#fff 0 12%,#9fe0ff 22%,#3d8bff 48%,transparent 72%)}
+.lr{background:radial-gradient(circle at 50% 70%,#fff 0 10%,#ffb3a8 22%,#e0323c 48%,transparent 72%)}
+.ls{background:radial-gradient(ellipse at 50% 35%,#0a0a0e 0 30%,transparent 70%);box-shadow:0 0 0 2px rgba(159,208,255,.5)}
+.score{text-align:center;margin:0 0 6px}
+.score b{display:block;font-family:"Nanum Myeongjo",serif;font-size:64px;line-height:1;color:var(--ink)}
+.score span{color:var(--mute);font-size:14px}
+.rank{text-align:center;font-family:"Nanum Myeongjo",serif;font-weight:800;font-size:22px;margin:6px 0 14px;color:var(--seal)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin:0 0 16px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font-size:20px;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>深夜廳</b><span>추적팀, 당여울</span></div>
+  <div id="view"></div>
+  <p class="foot">심야청 캐릭터 체험. 기록은 이 기기에만 남아요.</p>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),V=$('view');
+const LINES={start:['야, 뛰지 마. 뛰면 나 신나.','도망자 씨, 오늘 운 없네.','왼쪽! 아니 오른쪽!'],hit:['나이스.','오, 손 빠르다?','그거지!','좋아, 계속.'],bad:['그건 미끼야, 신입.','붉은 건 만지지 말랬지.','아 진짜, 미끼라니까.'],run:['잡았다! 그거 진짜 도망자야.','와, 그림자를 잡네?'],miss:['놓쳤다. 괜찮아, 또 와.','방금 거 아깝다.']};
+const R=[[0,'견습 추적자','신입, 너 오늘 도망자보다 느리다? 괜찮아. 내가 대신 뛰어 줄게. 대신 단 거 하나 사.'],[10,'추적팀 신입','오, 나쁘지 않네. 다음엔 나랑 같이 뛰자. 뒤처지면 업고 간다.'],[20,'현장 요원','야, 너 뭐야. 진짜 추적팀 해 볼래? 경위서는 내가 써 줄게.'],[32,'꼬리 다섯 급','…잠깐. 너 혹시 꼬리 있어? 이 정도면 나보다 빠른데. 기분 나빠. 근데 좀 좋다.']];
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let best=0;try{best=+localStorage.getItem('simya-yeoul-best')||0}catch(e){}
+let G=null,timers=[];
+
+function home(){
+  V.innerHTML=`<div class="hero"><img src="img/bg.jpg" alt="지하 시장 골목에서 손바닥 위 푸른 여우불을 띄운 당여울"><div class="ov">
+    <span class="sign">추적팀 현장 훈련</span><h1>30초 안에<br>여우불을 잡아</h1>
+    <p>도망자는 여우불을 흘리고 다닙니다. 푸른 불을 눌러 잡고, 붉은 미끼는 피하세요. 그림자가 보이면 그게 진짜 도망자예요.</p>
+    ${best?`<p style="color:#9fd0ff">내 최고 기록 ${best}점</p>`:''}
+    <div class="row"><button class="btn" id="go">추적 시작</button></div></div></div>
+    <div class="legend"><div><i class="lb"></i>여우불 +1</div><div><i class="lr"></i>미끼 -2</div><div><i class="ls"></i>도망자 +5</div></div>`;
+  $('go').onclick=play;
+}
+
+function play(){
+  G={score:0,hit:0,bad:0,run:0,miss:0,combo:0,maxc:0,left:30,on:false};
+  V.innerHTML=`<div class="hud"><span>점수 <b id="sc">0</b></span><span class="t">남은 시간 <b id="tm">30</b></span></div>
+    <div class="arena" id="ar"><img src="img/bg.jpg" alt=""><div class="bubble"><img src="img/face.jpg" alt="당여울"><p id="say">${pick(LINES.start)}</p></div><div class="count" id="cd">3</div></div>
+    <div class="row"><button class="btn dark" id="quit">그만하기</button></div>`;
+  $('quit').onclick=()=>{stop();home()};
+  let n=3;const cd=$('cd');
+  const tickCd=()=>{n--;if(n>0){cd.textContent=n;timers.push(setTimeout(tickCd,700))}else{cd.textContent='';begin()}};
+  timers.push(setTimeout(tickCd,700));
+}
+function say(t){const s=$('say');if(s)s.textContent=t}
+function begin(){
+  G.on=true;const t0=performance.now();
+  const loop=()=>{if(!G.on)return;const el=(performance.now()-t0)/1000;G.left=Math.max(0,30-el);$('tm').textContent=Math.ceil(G.left);
+    if(G.left<=0){end();return}timers.push(setTimeout(loop,100))};
+  loop();
+  const spawnLoop=()=>{if(!G.on)return;const prog=1-G.left/30;spawn(prog);timers.push(setTimeout(spawnLoop,640-prog*260))};
+  spawnLoop();
+  [7,16,24].forEach(s=>timers.push(setTimeout(()=>G.on&&spawn(0,'run'),s*1000+Math.random()*1500)));
+}
+function spawn(prog,kind){
+  const ar=$('ar');if(!ar)return;
+  kind=kind||(Math.random()<.17+prog*.08?'bad':'good');
+  const b=document.createElement('button');b.className='fire'+(kind==='bad'?' bad':kind==='run'?' run':'');
+  b.setAttribute('aria-label',kind==='bad'?'붉은 미끼 불':kind==='run'?'도망자 그림자':'여우불');
+  b.style.left=(10+Math.random()*80)+'%';b.style.top=(20+Math.random()*72)+'%';
+  const sc=kind==='run'?1:1-prog*.28;b.style.transform=`scale(${sc})`;b.innerHTML='<i></i>';
+  const life=kind==='run'?1100:1500-prog*600;let gone=false;
+  b.onpointerdown=e=>{e.preventDefault();if(gone||!G.on)return;gone=true;catchIt(b,kind)};
+  b.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&!gone&&G.on){e.preventDefault();gone=true;catchIt(b,kind)}};
+  ar.append(b);
+  timers.push(setTimeout(()=>{if(gone)return;gone=true;b.remove();if(kind==='good'){G.miss++;G.combo=0;if(Math.random()<.2)say(pick(LINES.miss))}},life));
+}
+function catchIt(b,kind){
+  const d=kind==='bad'?-2:kind==='run'?5:1+(G.combo>=8?1:0);
+  if(kind==='bad'){G.bad++;G.combo=0;say(pick(LINES.bad))}
+  else{G.combo++;G.maxc=Math.max(G.maxc,G.combo);kind==='run'?(G.run++,say(pick(LINES.run))):(G.hit++,G.combo%6===0&&say(G.combo>=8?'콤보 '+G.combo+'! 이제 한 번에 2점.':pick(LINES.hit)))}
+  G.score=Math.max(0,G.score+d);$('sc').textContent=G.score;
+  const f=document.createElement('span');f.className='float'+(d<0?' minus':'');f.textContent=(d>0?'+':'')+d;f.style.left=b.style.left;f.style.top=b.style.top;$('ar').append(f);setTimeout(()=>f.remove(),700);
+  b.classList.add('got');b.disabled=true;setTimeout(()=>b.remove(),reduce?0:300);
+}
+function stop(){G&&(G.on=false);timers.forEach(clearTimeout);timers=[]}
+function end(){
+  stop();const sc=G.score,isBest=sc>best;if(isBest){best=sc;try{localStorage.setItem('simya-yeoul-best',best)}catch(e){}}
+  const r=[...R].reverse().find(x=>sc>=x[0]);
+  V.innerHTML=`<div class="paper"><div class="ph"><h2>추적 기록</h2><span>추적팀 현장 훈련</span></div>
+    <div class="score"><b>${sc}</b><span>${isBest?'최고 기록 갱신':'최고 기록 '+best+'점'}</span></div>
+    <p class="rank">${r[1]}</p>
+    <div class="stats"><div><b>${G.hit}</b>여우불</div><div><b>${G.run}</b>도망자</div><div><b>${G.maxc}</b>최대 콤보</div></div>
+    <div class="speak"><img src="img/face.jpg" alt="당여울"><p>${r[2]}</p></div>
+    ${G.bad>=4?'<div class="speak"><img src="img/face.jpg" alt=""><p>근데 미끼 '+G.bad+'번 만진 건 경위서감이다. 나만 알고 있을게.</p></div>':''}
+  </div>
+  <div class="row"><button class="btn" id="again">한 번 더</button><button class="btn dark" id="copy">기록 복사</button></div>
+  <div class="toast" id="toast" role="status"></div>`;
+  $('again').onclick=play;
+  $('copy').onclick=async()=>{const t=`[深夜廳 추적팀 현장 훈련] ${sc}점, ${r[1]}\n여우불 ${G.hit} / 도망자 ${G.run} / 최대 콤보 ${G.maxc}\n당여울: "${r[2]}"`;let ok=false;
+    try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}
+    $('toast').textContent=ok?'기록을 복사했어요. 당여울에게 자랑해 보세요.':'복사가 막혀 있어요. 화면을 캡처해 주세요.'};
+}
+addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.on){stop();home()}});
+home();
+}
+</script>
+<script src="saveimg.js" data-target=".paper" data-name="심야청-추적기록"></script>
+</body>
+</html>
