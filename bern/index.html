@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>특별실 만찬 초대장</title>
+<meta name="claude:search" content="결과를 이미지로 저장할 수 있다. 순혈 뱀파이어 베른 크라반이 보낸 만찬 초대장을 여는 인터랙티브 체험. 밀랍 봉인을 길게 눌러 뜯고, 잔과 시간과 버릇에 관한 질문 네 개에 답하면 베른이 당신의 피 향과 한 모금의 값을 판정한다. 마지막엔 계약 조항을 비틀어 제안한다. 버건디 벨벳과 밀랍 봉인, 촛불 느낌의 캐릭터 챗 세계관 체험, 성향 테스트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="base.css">
+<style>
+:root{--bg:#160a10;--seal:#9c1b2c}
+body{background:radial-gradient(ellipse at 50% 0%,#3a1220 0%,#160a10 60%) fixed,#160a10}
+.env{position:relative;margin:26px auto 0;width:100%;max-width:440px;aspect-ratio:7/5;background:linear-gradient(160deg,#efe4d0,#ddcdb0);border-radius:6px;box-shadow:0 24px 50px rgba(0,0,0,.6);overflow:hidden}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:62%;background:linear-gradient(180deg,#e6d8bf,#d6c4a4);clip-path:polygon(0 0,100% 0,50% 100%);transition:transform .6s ease;transform-origin:top}
+.env.open::before{transform:scaleY(-1)}
+.env p{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#5a4636;font-family:"Nanum Myeongjo",serif;font-size:15px;margin:0}
+.seal{position:absolute;left:50%;top:62%;width:108px;height:108px;margin:-54px 0 0 -54px;border:0;border-radius:50%;cursor:pointer;background:radial-gradient(circle at 38% 34%,#c2394a,#8a1626 60%,#6a0f1c);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 0 0 5px rgba(255,255,255,.08);color:#f2cdd2;font-family:"Nanum Myeongjo",serif;font-weight:800;line-height:1.05;touch-action:none}
+.seal b{display:block;font-size:34px}
+.seal small{font-size:13px}
+.ring{position:absolute;inset:-8px;border-radius:50%;background:conic-gradient(#f0d4a8 var(--p,0%),transparent 0);-webkit-mask:radial-gradient(circle,transparent 58px,#000 59px);mask:radial-gradient(circle,transparent 58px,#000 59px);pointer-events:none}
+.env.open .seal{transform:scale(.6) translateY(40px) rotate(30deg);opacity:0;transition:all .5s}
+.hint{text-align:center;color:#d9c3c8;margin:16px 0 0;font-size:15px}
+.card{background:#f3ead9;color:var(--ink);border-radius:4px;padding:28px 24px;box-shadow:0 18px 40px rgba(0,0,0,.55);position:relative;text-align:center}
+.card::before{content:"";position:absolute;inset:10px;border:1px solid #b89a72;border-radius:2px;pointer-events:none}
+.card h2{font-size:28px;margin:6px 0 12px;line-height:1.2}
+.card .k{font-family:"Nanum Myeongjo",serif;color:var(--seal);letter-spacing:.2em;font-size:14px}
+.card p{margin:0 0 10px;font-family:"Nanum Myeongjo",serif;font-size:16px;line-height:1.8}
+.card .sig{font-family:"Nanum Myeongjo",serif;font-style:italic;color:#5a4636;margin-top:14px}
+.scent{text-align:center;margin:4px 0 14px}
+.scent small{color:var(--mute);font-size:13px}
+.scent b{display:block;font-family:"Nanum Myeongjo",serif;font-size:clamp(28px,7vw,36px);line-height:1.15;color:var(--seal);margin:4px 0}
+.val{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 16px;text-align:center}
+.val div{background:var(--paper2);border-radius:6px;padding:10px 6px;font-size:13px;color:var(--mute)}
+.val b{display:block;font-family:"Nanum Myeongjo",serif;font-size:21px;color:var(--ink)}
+.clause{list-style:none;padding:0;margin:0 0 12px;font-size:15px}
+.clause li{padding:10px 0;border-bottom:1px dotted var(--line)}
+.clause button{all:unset;cursor:pointer;border-bottom:1px dashed var(--seal)}
+.clause button:focus-visible{outline:3px solid var(--seal)}
+.clause s{color:var(--mute)}
+.clause .add{color:var(--seal);font-weight:700;font-family:"Nanum Myeongjo",serif}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>深夜廳</b><span>특별실, 베른 크라반</span></div>
+  <div id="view"></div>
+  <p class="foot">심야청 캐릭터 체험. 입력한 내용은 이 기기 밖으로 나가지 않아요.</p>
+</div>
+<script>
+{
+const SC=[
+  ['늦가을 장미','달고, 끝이 써요. 오래 묵힌 사람 맛.','사흘'],
+  ['비 그친 새벽의 쇠','차갑고 깨끗해. 한 번 맛보면 잊기 힘든 종류예요.','이레'],
+  ['첫눈 내린 밤의 귤껍질','따뜻한데 시큼해요. 겨울에만 생각나는 맛.','하루 반'],
+  ['눌어붙은 설탕','참다가 눌어붙은 맛. 나는 이런 게 좋더라.','닷새'],
+  ['젖은 흑단','깊고 무거워요. 412년 동안 몇 번 못 만난 향이에요.','한 달'],
+  ['갓 깎은 연필','어? 이건 처음인데. 손님, 정체가 뭐예요?','측정 불가']
+];
+const Q=[
+  ['우선 잔부터 골라요. 나는 손님이 뭘 고르는지 보는 게 제일 재밌거든.',[['레드 와인',0],['위스키, 얼음 없이',4],['따뜻한 차',2],['물이면 돼요',1]]],
+  ['제일 좋아하는 시간은요?',[['해 질 녘',0],['비 그친 새벽',1],['첫눈 오는 밤',2],['아무도 없는 한낮',5]]],
+  ['화가 나면 어떻게 해요? 거짓말하면 티 나요.',[['꾹 참는다',3],['바로 말한다',1],['혼자 운다',0],['웃어 버린다',4]]],
+  ['마지막. 나한테 숨기고 싶은 거 하나만 골라 봐요.',[['들킨 적 있는 거짓말',3],['아무한테도 안 보낸 편지',0],['못 버린 물건 하나',2],['그런 거 없어요',4]]]
+];
+const $=i=>document.getElementById(i),V=$('view');
+const face='<img src="img/face.jpg" alt="베른 크라반">';
+let S;
+const fresh=()=>({step:0,ans:[],sc:-1,deal:''});
+const save=()=>{try{localStorage.setItem('simya-bern',JSON.stringify(S))}catch(e){}};
+function go(n){S.step=n;save();render();scrollTo({top:0});const h=V.querySelector('h1,h2');if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+
+function render(){
+  const s=S.step;
+  if(s===0){V.innerHTML=`<div class="env" id="env"><button class="seal" id="seal" aria-label="밀랍 봉인. 길게 누르면 뜯어져요"><span class="ring" id="ring"></span><b>K</b><small>No. 12</small></button><p>오늘의 손님께</p></div>
+    <p class="hint" id="hint">봉인을 길게 눌러 뜯어 주세요</p>`;
+    const seal=$('seal'),ring=$('ring');let t0=0,raf=0;
+    const open=()=>{cancelAnimationFrame(raf);$('env').classList.add('open');$('hint').textContent='';setTimeout(()=>go(1),matchMedia('(prefers-reduced-motion: reduce)').matches?0:700)};
+    const tick=()=>{const p=Math.min(1,(performance.now()-t0)/900);ring.style.setProperty('--p',p*100+'%');if(p>=1)open();else raf=requestAnimationFrame(tick)};
+    seal.onpointerdown=e=>{e.preventDefault();t0=performance.now();seal.setPointerCapture(e.pointerId);raf=requestAnimationFrame(tick)};
+    seal.onpointerup=seal.onpointercancel=()=>{cancelAnimationFrame(raf);ring.style.setProperty('--p','0%');if($('hint')&&!$('env').classList.contains('open'))$('hint').textContent='조금 더 길게요. 봉인은 서두르면 안 뜯겨요.'};
+    seal.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}};return}
+  if(s===1){V.innerHTML=`<div class="card"><div class="k">KRAVAN 特別室</div><h2>오늘의 손님께</h2>
+    <p>자정 반, 심야청 지하 2층 특별실에서<br>작은 만찬을 엽니다.</p><p>드레스 코드는 하나뿐이에요.<br>목을 가리지 말 것.</p><p>오시기 전에 몇 가지만 물어볼게요.<br>손님 입맛을 알아야 잔을 채우니까.</p>
+    <p class="sig">베른 크라반, 12대 당주</p></div>
+    <div class="row"><button class="btn" id="go">초대에 응한다</button></div>`;
+    $('go').onclick=()=>go(2);return}
+  if(s>=2&&s<=5){const i=s-2,[q,o]=Q[i];V.innerHTML=`<div class="steps" aria-hidden="true">${Q.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join('')}</div>
+    <div class="paper"><div class="ph"><h2>입맛 확인</h2><span>${i+1} / ${Q.length}</span></div>
+    <div class="speak">${face}<p>${q}</p></div>
+    ${o.map((x,k)=>`<button class="opt" data-k="${k}">${x[0]}</button>`).join('')}
+    <div class="row"><button class="btn ghost" id="back">이전</button></div></div>`;
+    V.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.ans[i]=+b.dataset.k;if(i===Q.length-1)judge();go(s+1)});
+    $('back').onclick=()=>go(s-1);return}
+  if(s===6){const c=SC[S.sc];V.innerHTML=`<div class="paper"><div class="ph"><h2>감정 결과</h2><span>특별실 12번 자리</span></div>
+    <div class="scent"><small>손님의 피 향</small><b>${c[0]}</b></div>
+    <div class="speak">${face}<p>${c[1]}</p></div>
+    <div class="val"><div><b>${c[2]}</b>한 모금의 값</div><div><b>${S.sc===5?'계산 중':'12번'}</b>손님 자리</div></div>
+    <div class="speak">${face}<p>자, 계약서예요. 마음에 안 드는 조항이 있으면 눌러 봐요. 지워 줄게요.</p></div>
+    <ul class="clause" id="cl">
+      <li>하나. 손님은 만찬에 늦지 않는다.</li>
+      <li>둘. <button id="del">만찬이 끝나면 손님은 목을 내어 준다.</button></li>
+    </ul>
+    <div id="deal"></div></div>`;
+    $('del').onclick=()=>{$('del').outerHTML='<s>만찬이 끝나면 손님은 목을 내어 준다.</s>';
+      $('cl').insertAdjacentHTML('beforeend','<li class="add">셋. 다음 보름에도 손님은 이 자리에 앉는다.</li>');
+      $('deal').innerHTML=`<div class="speak">${face}<p>이 조항은 지워 드릴게요. 대신 작은 거 하나만 얹어요. 어때요?</p></div>
+        <div class="row"><button class="btn" id="yes">얹어도 좋아요</button><button class="btn ghost" id="no">거절할게요</button></div>`;
+      $('yes').onclick=()=>{S.deal='yes';go(7)};$('no').onclick=()=>{S.deal='no';go(7)};$('yes').focus()};return}
+  if(s===7){const c=SC[S.sc],y=S.deal==='yes';
+    V.innerHTML=`<div class="card"><div class="k">KRAVAN 特別室</div><h2>${y?'계약 성립':'계약 보류'}</h2>
+      <p>피 향: ${c[0]}<br>한 모금의 값: ${c[2]}<br>자리: 특별실 12번</p>
+      <p>${y?'다음 보름에도 이 자리에 앉을 것.':'다음 만찬 초대장은 다시 보내겠음.'}</p><p class="sig">베른 크라반</p></div>
+    <div class="speak" style="margin-top:18px">${face}<p>${y?'좋아요. 그럼 12번 자리는 비워 둘게요. 그날은 다른 손님 안 받아요. …농담 아니에요.':'아이고, 거절당했네. 412년 만에 처음이에요. 그래서 더 기억할게요, 귀한 빚쟁이.'}</p></div>
+    <div class="row"><button class="btn" id="copy">초대장 복사</button><button class="btn dark" id="again">다시 받기</button></div>
+    <div class="toast" id="toast" role="status"></div>`;
+    $('copy').onclick=async()=>{const t=`[크라반 특별실 만찬 초대장]\n피 향: ${c[0]}\n한 모금의 값: ${c[2]}\n자리: 12번\n추가 조항: ${y?'다음 보름에도 이 자리에 앉는다 (수락)':'거절함'}`;let ok=false;
+      try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(x){}a.remove()}
+      $('toast').textContent=ok?'복사했어요. 위프 유저노트에 붙여 넣으면 베른이 기억해요.':'복사가 막혀 있어요. 화면을 캡처해 주세요.'};
+    $('again').onclick=()=>{S=fresh();save();go(0)};return}
+}
+function judge(){const n=[0,0,0,0,0,0];S.ans.forEach((k,i)=>n[Q[i][1][k][1]]++);const m=Math.max(...n);const top=n.map((v,i)=>v===m?i:-1).filter(i=>i>=0);S.sc=top.length>2?5:top[0]}
+function start(d){let sv=null;try{sv=JSON.parse(localStorage.getItem('simya-bern')||'null')}catch(e){}
+  S=Object.assign(fresh(),d&&d.step!=null?d:(sv||{}));if(S.step>=6&&S.sc<0)S.step=0;if(S.step===7&&!S.deal)S.step=6;render()}
+window.claude?.hot?.snapshot(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="saveimg.js" data-target=".card" data-name="심야청-만찬초대장"></script>
+</body>
+</html>
